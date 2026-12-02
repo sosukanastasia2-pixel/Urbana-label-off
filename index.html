@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OFFICIAL LABEL — неоновый граффити</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', 'Impact', 'Segoe UI Black', sans-serif;
+        }
+
+        body {
+            background-color: #0b0b0f;
+            background-image: 
+                radial-gradient(circle at 25% 10%, rgba(180, 0, 255, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 75% 90%, rgba(0, 255, 100, 0.12) 0%, transparent 35%),
+                repeating-linear-gradient(45deg, rgba(255, 0, 255, 0.02) 0px, rgba(255, 0, 255, 0.02) 2px, 
+                                          rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0) 8px);
+            color: #e0e0ff;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #b300ff, #aaff00);
+            border-radius: 6px;
+            border: 2px solid #0b0b0f;
+        }
+
+        /* ===== ГАМБУРГЕР ===== */
+        .hamburger {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: rgba(15, 5, 25, 0.85);
+            backdrop-filter: blur(6px);
+            border: 2px solid #b300ff;
+            box-shadow: 0 0 20px #b300ff, inset 0 0 12px rgba(170, 255, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .hamburger span {
+            display: block;
+            width: 30px;
+            height: 3.5px;
+            background: #aaff00;
+            border-radius: 4px;
+            box-shadow: 0 0 10px #aaff00, 0 0 18px #b300ff;
+            transition: 0.3s;
+        }
+        .hamburger:hover {
+            border-color: #aaff00;
+            box-shadow: 0 0 30px #aaff00, inset 0 0 18px #b300ff;
+        }
+
+        /* ===== БОКОВОЕ МЕНЮ ===== */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 320px;
+            max-width: 85vw;
+            background: linear-gradient(160deg, #12001c 0%, #0b0014 100%);
+            border-right: 3px solid #b300ff;
+            box-shadow: 8px 0 40px rgba(180, 0, 255, 0.6), inset -2px 0 30px rgba(170, 255, 0, 0.15);
+            z-index: 1000;
+            transform: translateX(-110%);
+            transition: transform 0.35s cubic-bezier(.2,.9,.3,1);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            overflow-y: auto;
+        }
+        .side-menu.open {
+            transform: translateX(0);
+        }
+
+        .side-menu-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #aaff00;
+            text-shadow: 0 0 10px #b300ff, 0 0 25px #aaff00;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-family: 'Impact', sans-serif;
+            transform: rotate(-2deg);
+        }
+        .side-menu-title span { color: #e0b0ff; }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.9rem 1rem;
+            font-size: 1.15rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #d0d0ff;
+            text-decoration: none;
+            border: 2px solid transparent;
+            border-radius: 12px 4px 12px 4px;
+            cursor: pointer;
+            transition: 0.18s;
+            text-shadow: 0 0 6px #6a0dad;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+        .menu-link .num {
+            color: #aaff00;
+            font-size: 0.9rem;
+            text-shadow: 0 0 8px #aaff00;
+            min-width: 26px;
+        }
+        .menu-link:hover {
+            background: rgba(170, 255, 0, 0.08);
+            border-color: #aaff00;
+            color: #aaff00;
+            box-shadow: 0 0 18px rgba(170, 255, 0, 0.5), inset 0 0 15px rgba(180, 0, 255, 0.3);
+            transform: translateX(4px);
+            text-shadow: 0 0 10px #aaff00, 0 0 20px #b300ff;
+        }
+        .menu-link.active {
+            background: rgba(179, 0, 255, 0.25);
+            border-color: #b300ff;
+            color: #ffffff;
+            box-shadow: 0 0 22px #b300ff;
+        }
+
+        .menu-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #aaff00, #b300ff, transparent);
+            margin: 0.8rem 0;
+            filter: blur(0.5px);
+        }
+
+        /* ===== ОВЕРЛЕЙ ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(3px);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* ===== ИНДИКАТОР СВАЙПА (подсказка) ===== */
+        .swipe-hint {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(15, 5, 25, 0.8);
+            border: 2px solid #aaff00;
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            padding: 1rem 0.6rem;
+            color: #aaff00;
+            font-size: 0.7rem;
+            font-weight: bold;
+            writing-mode: vertical-rl;
+            letter-spacing: 3px;
+            text-shadow: 0 0 8px #aaff00;
+            box-shadow: 0 0 20px #b300ff;
+            z-index: 1002;
+            animation: pulseHint 2.5s infinite;
+            pointer-events: none;
+        }
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.55; transform: translateY(-50%) translateX(0); }
+            50% { opacity: 1; transform: translateY(-50%) translateX(3px); }
+        }
+        .swipe-hint.hidden { opacity: 0; transition: opacity 0.5s; }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+            padding-top: 2rem;
+        }
+
+        h1, h2, h3 { text-transform: uppercase; letter-spacing: 2px; font-weight: 900; color: #ffffff; }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            text-shadow: 0 0 5px #b300ff, 0 0 10px #b300ff, 0 0 20px #b300ff, 0 0 40px #aaff00, 0 0 80px #aaff00;
+            -webkit-text-stroke: 1px #0f0f0f;
+        }
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 8px solid #aaff00;
+            padding-left: 1.5rem;
+            text-shadow: 0 0 5px #aaff00, 0 0 15px #b300ff, 0 0 30px #b300ff;
+            color: #f0f0ff;
+        }
+        h3 {
+            font-size: 1.8rem;
+            color: #aaff00;
+            text-shadow: 0 0 8px #b300ff, 0 0 20px #aaff00;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            background: rgba(10, 5, 20, 0.7);
+            backdrop-filter: blur(4px);
+            border: 2px solid #b300ff;
+            border-radius: 30px 10px 30px 10px;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 0 20px rgba(180, 0, 255, 0.5), 0 0 40px rgba(180, 0, 255, 0.2), inset 0 0 15px rgba(170, 255, 0, 0.2);
+            transition: all 0.25s ease;
+            position: relative;
+            scroll-margin-top: 30px;
+        }
+        .section::before {
+            content: '';
+            position: absolute;
+            top: -5px; left: 30px; right: 30px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #aaff00, #b300ff, #aaff00, transparent);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+        .section:hover {
+            border-color: #aaff00;
+            box-shadow: 0 0 30px #b300ff, 0 0 60px rgba(170, 255, 0, 0.4), inset 0 0 20px rgba(180, 0, 255, 0.3);
+        }
+        /* Подсветка целевой секции */
+        .section.flash-target {
+            animation: flashNeon 1.4s ease;
+        }
+        @keyframes flashNeon {
+            0% { box-shadow: 0 0 20px #b300ff, 0 0 0 0 rgba(170,255,0,0); }
+            30% { box-shadow: 0 0 60px #aaff00, 0 0 100px #b300ff, 0 0 0 6px rgba(170,255,0,0.35); }
+            100% { box-shadow: 0 0 20px #b300ff, 0 0 40px rgba(180,0,255,0.2); }
+        }
+
+        p, li, .text-glow {
+            font-size: 1.1rem;
+            color: #d0d0ff;
+            text-shadow: 0 0 5px #6a0dad, 0 0 8px #30004d;
+            font-family: 'Arial', sans-serif;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .graffiti-tag {
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: 900;
+            transform: rotate(-3deg);
+            color: #aaff00;
+            text-shadow: 4px 4px 0 #b300ff, 8px 8px 0 rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+            letter-spacing: 3px;
+        }
+        .neon-accent { color: #aaff00; text-shadow: 0 0 5px #b300ff, 0 0 15px #aaff00; font-weight: bold; }
+        .purple-accent { color: #d48aff; text-shadow: 0 0 8px #b300ff, 0 0 20px #7700cc; font-weight: 900; }
+
+        .btn {
+            display: inline-block;
+            background: rgba(20, 0, 30, 0.7);
+            backdrop-filter: blur(2px);
+            border: 3px solid #aaff00;
+            color: #aaff00;
+            padding: 1rem 2.5rem;
+            font-size: 1.4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+            border-radius: 60px 15px 60px 15px;
+            box-shadow: 0 0 15px #b300ff, 0 0 30px rgba(170, 255, 0, 0.4), inset 0 0 10px rgba(180, 0, 255, 0.5);
+            text-shadow: 0 0 10px #aaff00, 0 0 20px #b300ff;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+        .btn:hover {
+            background: #aaff00;
+            color: #0b0b0f;
+            border-color: #b300ff;
+            box-shadow: 0 0 30px #b300ff, 0 0 60px #aaff00, inset 0 0 20px #b300ff;
+            text-shadow: none;
+            transform: scale(1.02);
+        }
+        .btn-small { font-size: 1.1rem; padding: 0.8rem 1.8rem; letter-spacing: 1px; }
+
+        ul, ol { margin-left: 2rem; margin-bottom: 1rem; }
+        li { margin-bottom: 0.5rem; }
+
+        .rule-list { list-style: none; counter-reset: rule-counter; margin-left: 0; }
+        .rule-list li {
+            counter-increment: rule-counter;
+            margin-bottom: 1.2rem;
+            padding-left: 3rem;
+            position: relative;
+            font-size: 1.05rem;
+        }
+        .rule-list li::before {
+            content: counter(rule-counter);
+            position: absolute;
+            left: 0; top: -5px;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #aaff00;
+            text-shadow: 0 0 10px #b300ff, 0 0 20px #aaff00;
+            font-family: 'Impact', sans-serif;
+            transform: rotate(-10deg);
+        }
+
+        .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0 1rem;
+        }
+        .dept-card {
+            background: rgba(40, 0, 60, 0.6);
+            border: 2px solid #b300ff;
+            border-radius: 20px 5px 20px 5px;
+            padding: 1.5rem 1rem;
+            box-shadow: 0 0 15px rgba(180, 0, 255, 0.4);
+            transition: 0.15s;
+        }
+        .dept-card h4 {
+            color: #aaff00;
+            font-size: 1.5rem;
+            text-shadow: 0 0 10px #b300ff;
+            margin-bottom: 0.7rem;
+            text-transform: uppercase;
+            font-family: 'Impact', sans-serif;
+        }
+        .dept-card p { font-size: 0.95rem; }
+        .dept-card:hover {
+            border-color: #aaff00;
+            box-shadow: 0 0 25px #aaff00, 0 0 40px #b300ff;
+            background: rgba(70, 0, 100, 0.7);
+        }
+
+        .application-box {
+            background: #0f0a18;
+            border: 3px dashed #aaff00;
+            border-radius: 15px;
+            padding: 1.8rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            color: #c0ffc0;
+            font-size: 1.1rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            box-shadow: inset 0 0 30px rgba(180, 0, 255, 0.3), 0 0 20px #b300ff;
+            position: relative;
+            line-height: 1.6;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px #b300ff;
+        }
+        .application-box::after {
+            content: '📋 КОПИРУЙ';
+            position: absolute;
+            bottom: -15px; right: 20px;
+            background: #aaff00;
+            color: #0b0b0f;
+            padding: 0.2rem 1rem;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 20px;
+            text-shadow: none;
+            box-shadow: 0 0 15px #aaff00;
+        }
+        .copy-btn-wrapper { display: flex; justify-content: flex-end; margin-top: 1rem; }
+        .copy-btn {
+            background: #b300ff;
+            border: 2px solid #aaff00;
+            color: #0b0b0f;
+            padding: 0.7rem 1.8rem;
+            font-weight: 900;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px #aaff00;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.1s;
+        }
+        .copy-btn:hover { background: #aaff00; box-shadow: 0 0 25px #b300ff; }
+
+        .bot-link {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #aaff00;
+            text-shadow: 0 0 10px #b300ff, 0 0 20px #aaff00;
+            text-decoration: none;
+            border-bottom: 3px dashed #b300ff;
+            padding-bottom: 0.2rem;
+            display: inline-block;
+            margin: 0.5rem 0;
+            letter-spacing: 2px;
+        }
+        .bot-link:hover {
+            color: #ffffff;
+            text-shadow: 0 0 20px #aaff00, 0 0 40px #b300ff;
+            border-bottom-color: #aaff00;
+        }
+
+        .flex-center {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        .badge {
+            background: #b300ff;
+            color: #0b0b0f;
+            font-weight: 900;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            display: inline-block;
+            box-shadow: 0 0 15px #aaff00;
+            border: 1px solid #aaff00;
+        }
+        .highlight-purple {
+            background: linear-gradient(145deg, #2a0035, #1a0025);
+            padding: 0.2rem 0.5rem;
+            border-radius: 5px;
+            color: #e0b0ff;
+            font-weight: 900;
+            text-shadow: 0 0 5px #b300ff;
+        }
+
+        /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.4rem; }
+            h2 { font-size: 1.9rem; }
+            .section { padding: 1.5rem 1rem; }
+            .btn { font-size: 1.1rem; padding: 0.8rem 1.5rem; }
+            .application-box { font-size: 0.95rem; padding: 1rem; }
+            body { padding: 1rem 0.5rem; }
+            .hamburger { width: 52px; height: 52px; top: 14px; left: 14px; }
+            .hamburger span { width: 26px; height: 3px; }
+            .container { padding-top: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ПОДСКАЗКА СВАЙПА -->
+    <div class="swipe-hint" id="swipeHint">◀ СВАЙП / МЕНЮ</div>
+
+    <!-- ГАМБУРГЕР -->
+    <div class="hamburger" id="hamburger" aria-label="Открыть меню" role="button" tabindex="0">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- ОВЕРЛЕЙ -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- БОКОВОЕ МЕНЮ -->
+    <nav class="side-menu" id="sideMenu">
+        <div class="side-menu-title">OFFICIAL <span>LABEL</span></div>
+
+        <a class="menu-link" data-target="hero"><span class="num">01</span> Главная</a>
+        <a class="menu-link" data-target="about"><span class="num">02</span> О нас</a>
+        <a class="menu-link" data-target="departments"><span class="num">03</span> Отделы</a>
+        <a class="menu-link" data-target="rules"><span class="num">04</span> Правила</a>
+        <a class="menu-link" data-target="salary"><span class="num">05</span> Оплата</a>
+        <div class="menu-divider"></div>
+        <a class="menu-link" data-target="application"><span class="num">06</span> Анкета</a>
+        <a class="menu-link" data-target="bot"><span class="num">07</span> Бот</a>
+        <a class="menu-link" data-target="join"><span class="num">08</span> Вступить</a>
+        <div class="menu-divider"></div>
+        <a class="menu-link" href="https://t.me/URBANlaerbot" target="_blank" style="color:#aaff00;">
+            <span class="num">✦</span> @URBANlaerbot
+        </a>
+    </nav>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <div class="container">
+
+        <!-- HERO -->
+        <section class="section" id="hero" style="text-align: center;">
+            <h1>OFFICIAL LABEL</h1>
+            <p class="graffiti-tag" style="font-size: 1.8rem; transform: rotate(-2deg);">✦ ОФИЦИАЛЬНЫЙ САЙТ КОМПАНИИ ✦</p>
+            <p style="font-size: 1.3rem; margin-top: 1rem;"><span class="neon-accent">Добро пожаловать в наш лейбл!</span></p>
+            <p style="max-width: 800px; margin: 1rem auto;">Мы — команда, которая объединяет творческих людей, готовых развиваться, создавать качественный контент и работать над интересными проектами. Наша цель — предоставить артистам возможность раскрыть свой потенциал, а участникам команды — получить опыт, проявить себя и стать частью чего-то большего.</p>
+            <p style="max-width: 800px; margin: 0 auto 1.5rem;">Мы открыты к новым идеям, сотрудничеству и талантливым людям, которые готовы вкладывать силы в общее дело.</p>
+            <p><span class="purple-accent">Присоединяйся к нашей команде и стань частью истории лейбла!</span></p>
+            <div class="flex-center">
+                <a href="#application" class="btn btn-small menu-jump" data-target="application">Подать анкету</a>
+                <a href="#bot" class="btn btn-small menu-jump" data-target="bot">Перейти к боту</a>
+            </div>
+        </section>
+
+        <!-- ABOUT US -->
+        <section class="section" id="about">
+            <h2>ABOUT US</h2>
+            <h3>О компании</h3>
+            <p>Наш лейбл — это пространство для творческого развития, работы с артистами и реализации различных проектов.</p>
+            <p>Мы объединяем дизайнеров, монтажёров, менеджеров и учителей, каждый из которых вносит свой вклад в развитие артистов и компании.</p>
+            <p>Мы ценим ответственность, творческий подход и желание совершенствоваться. Для нас важны не только навыки, но и готовность работать в команде, соблюдать договорённости и уважать окружающих.</p>
+            <p><span class="badge">Возраст участников: 13+</span></p>
+        </section>
+
+        <!-- DEPARTMENTS -->
+        <section class="section" id="departments">
+            <h2>DEPARTMENTS</h2>
+            <h3>Отделы компании</h3>
+            <div class="departments-grid">
+                <div class="dept-card"><h4>Дизайнеры</h4><p>Создание визуального оформления для артистов: аватаров, баннеров, постеров, обложек и других материалов.</p></div>
+                <div class="dept-card"><h4>Монтажёры</h4><p>Создание видеоконтента, эдитов, тизеров и других видеоматериалов для артистов.</p></div>
+                <div class="dept-card"><h4>Учителя</h4><p>Помощь артистам в развитии навыков, подготовке к выступлениям и совершенствовании творческих способностей.</p></div>
+                <div class="dept-card"><h4>Менеджеры</h4><p>Сопровождение артистов, помощь в организации деятельности, контроль выполнения задач и поддержка участников.</p></div>
+                <div class="dept-card"><h4>Контент-мейкеры</h4><p>Создание публикаций, оформление новостных материалов и развитие социальных сетей самого лейбла.</p></div>
+            </div>
+            <p style="margin-top: 1.5rem;"><span class="neon-accent">На данный момент для работы непосредственно в компании требуются контент-мейкеры.</span> Остальные специалисты работают с артистами.</p>
+        </section>
+
+        <!-- RULES -->
+        <section class="section" id="rules">
+            <h2>RULES</h2>
+            <h3>Правила и условия работы</h3>
+            <p>Перед вступлением в компанию необходимо ознакомиться с правилами. Отправляя анкету, вы подтверждаете, что согласны с указанными условиями.</p>
+            <ol class="rule-list">
+                <li><strong>Выполнение заданий.</strong> Все задания необходимо выполнять в установленные сроки. Если вы не успеваете выполнить работу или не можете приступить к ней, обязательно предупредите об этом заранее и сообщите причину задержки.</li>
+                <li><strong>Конфиденциальность.</strong> Запрещено распространять информацию о внутренних делах компании, рабочих процессах, участниках и обсуждениях без разрешения руководства.</li>
+                <li><strong>Уход и рест.</strong> При желании покинуть компанию или уйти в рест необходимо заранее предупредить руководство. Не допускается внезапное прекращение работы без объяснения ситуации.</li>
+                <li><strong>Уважительное общение.</strong> Каждый участник обязан быть вежливым и уважительно относиться к другим членам команды. Грубость, оскорбления и провокации недопустимы.</li>
+                <li><strong>Честность и оригинальность.</strong> Запрещено выдавать чужие работы за свои, присваивать чужие идеи или намеренно вводить руководство в заблуждение. При создании работ необходимо использовать собственные навыки и творческий подход. Использование ИИ должно быть минимальным или полностью отсутствовать.</li>
+                <li><strong>Выбор отдела.</strong> Для работы непосредственно в компании требуются контент-мейкеры. Дизайнеры, монтажёры, учителя и менеджеры работают с артистами.</li>
+                <li><strong>Зарплата.</strong> Оплата производится в РДНО. Размер зарплаты зависит от количества и качества выполненной работы, а также от соблюдения установленных обязанностей. Выплата производится ежемесячно, 2 числа.</li>
+                <li><strong>Продвижение социальных сетей.</strong> При желании участника компания может оказывать поддержку в продвижении его социальных сетей и творческих проектов.</li>
+            </ol>
+        </section>
+
+        <!-- SALARY -->
+        <section class="section" id="salary">
+            <h2>SALARY</h2>
+            <h3>Система оплаты</h3>
+            <p>В нашем лейбле действует система оплаты в РДНО.</p>
+            <p>Размер заработной платы определяется исходя из выполненной работы. При расчёте учитываются активность участника, количество выполненных заданий, качество работы и соблюдение сроков.</p>
+            <p><span class="highlight-purple">Выплата производится каждый месяц 2 числа.</span></p>
+            <p>Подробности системы оплаты и условия начисления заработной платы можно уточнить у руководства компании.</p>
+        </section>
+
+        <!-- APPLICATION -->
+        <section class="section" id="application">
+            <h2>APPLICATION</h2>
+            <h3>Анкета для вступления</h3>
+            <p>Хотите стать частью нашей команды? Заполните анкету и расскажите немного о себе.</p>
+            <p>Перед отправкой убедитесь, что все ответы указаны правильно, а прикреплённые работы принадлежат вам.</p>
+            <p style="margin-top: 1.5rem;"><strong class="neon-accent">Анкета участника:</strong></p>
+            <div class="application-box" id="anketaText">
+1. Псевдоним:
+2. Возраст (00.00.00):
+3. Должность (дизайнер / монтажёр / учитель / менеджер):
+4. Какими программами пользуетесь?
+5. Активность (0/10):
+6. Ответственность (0/10):
+7. Состоите ли вы в других компаниях или группах?
+8. Прикрепите свои работы.
+            </div>
+            <div class="copy-btn-wrapper">
+                <button class="copy-btn" id="copyAnketaBtn">📋 Скопировать анкету</button>
+            </div>
+            <p style="margin-top: 1.8rem;">После отправки анкеты дождитесь ответа руководства. Мы рассмотрим вашу заявку и сообщим о принятом решении.</p>
+            <div class="flex-center" style="margin-top: 1rem;">
+                <a href="https://t.me/URBANlaerbot" target="_blank" class="btn">[ПЕРЕЙТИ К АНКЕТЕ]</a>
+            </div>
+        </section>
+
+        <!-- BOT -->
+        <section class="section" id="bot">
+            <h2>BOT</h2>
+            <h3>Бот компании</h3>
+            <p>Для удобства участников и артистов у нашего лейбла предусмотрен официальный бот.</p>
+            <p>Через него можно будет ознакомиться с необходимой информацией, перейти к анкетам и воспользоваться доступными функциями компании.</p>
+            <div class="flex-center">
+                <a href="https://t.me/URBANlaerbot" target="_blank" class="btn">[ПЕРЕЙТИ К БОТУ]</a>
+            </div>
+            <p style="margin-top: 1.5rem; font-size: 1.2rem;">Официальный бот: <a href="https://t.me/URBANlaerbot" class="bot-link" target="_blank">@URBANlaerbot</a></p>
+        </section>
+
+        <!-- JOIN US -->
+        <section class="section" id="join" style="text-align: center;">
+            <h2>JOIN US</h2>
+            <h3>Стань частью нашей команды</h3>
+            <p style="font-size: 1.2rem;">Мы ищем людей, которые готовы развиваться, создавать, учиться и работать вместе с нами.</p>
+            <p style="font-size: 1.2rem;">Если ты разделяешь наши ценности, готов соблюдать правила и хочешь получить новый опыт — мы будем рады твоей заявке.</p>
+            <p style="font-size: 1.5rem; margin: 1.5rem 0;"><span class="purple-accent">Твой талант — начало нашей общей истории.</span></p>
+            <a href="https://t.me/URBANlaerbot" target="_blank" class="btn" style="font-size: 1.6rem; padding: 1.2rem 3rem;">[ПОДАТЬ АНКЕТУ]</a>
+        </section>
+
+        <footer style="text-align: center; margin-top: 2rem; opacity: 0.8; font-size: 0.9rem;">
+            <p>OFFICIAL LABEL • неоновое граффити • 2025</p>
+            <p>Все ссылки ведут в Telegram: <span class="neon-accent">@URBANlaerbot</span></p>
+        </footer>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        const hamburger = document.getElementById('hamburger');
+        const sideMenu = document.getElementById('sideMenu');
+        const overlay = document.getElementById('overlay');
+        const swipeHint = document.getElementById('swipeHint');
+        const menuLinks = document.querySelectorAll('.menu-link[data-target]');
+        const jumpLinks = document.querySelectorAll('.menu-jump');
+
+        function openMenu() {
+            sideMenu.classList.add('open');
+            overlay.classList.add('active');
+            hamburger.setAttribute('aria-expanded', 'true');
+            if (swipeHint) swipeHint.classList.add('hidden');
+        }
+        function closeMenu() {
+            sideMenu.classList.remove('open');
+            overlay.classList.remove('active');
+            hamburger.setAttribute('aria-expanded', 'false');
+        }
+        function toggleMenu() {
+            sideMenu.classList.contains('open') ? closeMenu() : openMenu();
+        }
+
+        hamburger.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(); });
+        overlay.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+        function goToSection(targetId) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            closeMenu();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('flash-target'));
+            setTimeout(() => {
+                target.classList.add('flash-target');
+                setTimeout(() => target.classList.remove('flash-target'), 1600);
+            }, 250);
+            menuLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.target === targetId);
+            });
+        }
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.dataset.target;
+                if (targetId) goToSection(targetId);
+            });
+        });
+
+        jumpLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.dataset.target;
+                if (targetId) goToSection(targetId);
+            });
+        });
+
+        let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+        const EDGE_ZONE = 40;
+
+        document.addEventListener('touchstart', function (e) {
+            const touch = e.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            touchStartTime = Date.now();
+        }, { passive: true });
+
+        document.addEventListener('touchend', function (e) {
+            if (e.changedTouches.length === 0) return;
+            const touch = e.changedTouches[0];
+            const dx = touch.clientX - touchStartX;
+            const dy = touch.clientY - touchStartY;
+            const dt = Date.now() - touchStartTime;
+
+            if (dt > 600) return;
+            if (Math.abs(dx) < 60) return;
+            if (Math.abs(dy) > Math.abs(dx) * 0.8) return;
+
+            if (dx > 0 && touchStartX < EDGE_ZONE && !sideMenu.classList.contains('open')) {
+                openMenu();
+                return;
+            }
+            if (dx < 0 && sideMenu.classList.contains('open')) {
+                closeMenu();
+                return;
+            }
+            if (dx > 0 && sideMenu.classList.contains('open') && touchStartX > window.innerWidth * 0.3) {
+                closeMenu();
+            }
+        }, { passive: true });
+
+        const copyBtn = document.getElementById('copyAnketaBtn');
+        const anketaDiv = document.getElementById('anketaText');
+        if (copyBtn && anketaDiv) {
+            copyBtn.addEventListener('click', function () {
+                const textToCopy = anketaDiv.innerText;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    const original = copyBtn.innerText;
+                    copyBtn.innerText = '✅ СКОПИРОВАНО!';
+                    copyBtn.style.background = '#aaff00';
+                    copyBtn.style.color = '#0b0b0f';
+                    setTimeout(() => {
+                        copyBtn.innerText = original;
+                        copyBtn.style.background = '#b300ff';
+                        copyBtn.style.color = '#0b0b0f';
+                    }, 1500);
+                }).catch(() => {
+                    alert('Не удалось скопировать. Выделите текст вручную.');
+                });
+            });
+        }
+
+        if (swipeHint) {
+            const hide = () => swipeHint.classList.add('hidden');
+            hamburger.addEventListener('click', hide, { once: true });
+            setTimeout(hide, 8000);
+        }
+    })();
+    </script>
+</body>
+</html>
